@@ -45,9 +45,12 @@ always come from one copy. `src/lib/http.ts` resolves it through a module-level
   are green in all nine cells: every installed major works on every supported
   Node, so no version pairing can break the connect-time hook.
 - **The declared range rests on those cells.** `dependencies.undici` is
-  `^6.0.0 || ^7.0.0 || ^8.0.0` because all nine were measured green (full suite
-  plus the rebinding tests, re-run under each pairing, 2026-08-02). Widening to
-  a future major means re-running the matrix, not assuming it.
+  `>=8.12.4` (issue #293). undici 8 is the only measured major at or above the
+  security floor. The undici 8 row was measured green on all three supported
+  Node majors (full suite plus the rebinding tests, re-run under each pairing,
+  2026-08-02). undici 6 and 7 were dropped because the advisories in #293
+  require undici >=8.12.4. Widening to a future major means re-running the
+  matrix, not assuming it.
 - **`init` is typed against undici's own `RequestInit`.** That type declares
   `dispatcher`, so a future undici rename surfaces as a type error rather than a
   silent runtime no-op.
@@ -72,7 +75,7 @@ rationale as `_helpers/context.ts` and `_helpers/theme.ts`.
 `DNS-rebinding guard (issue #64)` block in `test/pipeline.test.ts` wraps
 `lookupHook` in a `vi.fn()` and asserts it was called, so dropping the
 dispatcher fails. The `node-matrix` job in `.github/workflows/ci.yml` runs the
-suite across the nine Node × undici pairings.
+suite across Node 22, 24 and 26 with the declared undici major.
 
 **This removed a class of loud breakage, not a silent one.** Every incompatible
 pairing throws at fetch time (`invalid onError method`,

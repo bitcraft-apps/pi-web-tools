@@ -76,7 +76,7 @@ jobs:
   # Both dimensions come from a declared support surface, so both are tested:
   # `node` mirrors `engines.node`, `undici` mirrors the `dependencies.undici`
   # range. Consumers pick their own point in that grid — the lockfile pins one
-  # cell and proves nothing about the other eight.
+  # cell and proves nothing about the others.
   node-matrix:
     name: node ${{ matrix.node }} / undici ${{ matrix.undici }}
     runs-on: ubuntu-latest
@@ -89,10 +89,11 @@ jobs:
         # Mirrors engines.node (>=22): the majors in support as of 2026-08.
         # Add the next major when it ships; drop one when it goes EOL.
         node: ["22", "24", "26"]
-        # Mirrors the major boundaries of `dependencies.undici`. Keep these two
-        # in sync: widening the range without adding its major here leaves the
-        # new major untested, which is how the pre-#166 gap opened.
-        undici: ["6", "7", "8"]
+        # Mirrors the major boundaries of `dependencies.undici` (>=8.12.4).
+        # Keep these two in sync: widening the range without adding its major
+        # here leaves the new major untested, which is how the pre-#166 gap
+        # opened. 6 and 7 were dropped with the 8.12.4 security floor (#293).
+        undici: ["8"]
     steps:
       # SHA-pinned to match the `checks` job above.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -118,8 +119,8 @@ jobs:
       - run: bun add --no-save undici@${{ matrix.undici }}
 
       # Fail loudly if the override didn't take: a silently-unchanged undici
-      # would turn eight of the nine cells into duplicates of the lockfile one
-      # and report a green matrix that tested nothing.
+      # would turn every cell into a duplicate of the lockfile one and report a
+      # green matrix that tested nothing.
       - name: Verify undici major under test
         run: |
           actual="$(node -p "require('undici/package.json').version")"

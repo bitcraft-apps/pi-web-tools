@@ -1,18 +1,11 @@
 // Minimal `ExtensionToolContext` stub for unit tests of tool `execute()`
-// bodies that never read from the context. The webfetch and websearch tools
-// accept `_ctx: ExtensionToolContext` (tool `execute()` receives this subtype
-// since pi 1.12) and never touch it; constructing a faithful context (`ui`,
-// `sessionManager`, `modelRegistry`, `model`, `tools`, `executeTool`, ...)
-// for every test would be a large pile of unused fakes. A `Proxy` that throws
-// on any property read makes the contract explicit: if a future tool body
-// starts dereferencing `ctx.foo` in a code path under test, the test fails
-// loudly with the offending property name instead of `TypeError: Cannot read
-// properties of undefined`.
+// bodies that never read from the context. A faithful context would be a
+// large pile of unused fakes. The `Proxy` throws on any `ctx.foo` read so a
+// future tool body that starts reading the context fails with the property
+// name instead of `TypeError: Cannot read properties of undefined`.
 //
-// The single `as unknown as ExtensionToolContext` is the centralized
-// assertion for this entire pattern across the test suite — it lives here,
-// with this justification, instead of being scattered as `{} as any` at every
-// call site.
+// The single `as unknown as ExtensionToolContext` assertion lives here
+// instead of a `{} as any` at every call site.
 
 import type { ExtensionToolContext } from "@earendil-works/pi-coding-agent";
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.1](https://github.com/bitcraft-apps/pi-web-tools/compare/v1.6.0...v1.6.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* **security:** raise undici floor to 8.12.4 and drop 6 and 7 ([#302](https://github.com/bitcraft-apps/pi-web-tools/issues/302)) ([74ad07c](https://github.com/bitcraft-apps/pi-web-tools/commit/74ad07c5e43e0c12ad63c30cecd86aa9661e766a))
+
 ## [1.6.0](https://github.com/bitcraft-apps/pi-web-tools/compare/v1.5.1...v1.6.0) (2026-08-04)
 
 

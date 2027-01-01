@@ -42,16 +42,15 @@
 //   same-copy undici fetch, 7       ok              ok              ok
 //   same-copy undici fetch, 8       ok              ok              ok
 //
-// The bottom three rows are why this package uses undici's own fetch: every
-// installed major works on every supported Node, so no version pairing can
-// silently or loudly break the connect-time SSRF hook. The global-fetch route
-// has no undici major covering all three columns except 7 — a bridge that will
-// not last forever.
+// The same-copy rows are why this package uses undici's own fetch: the hook
+// works on every supported Node, so no version pairing can silently or loudly
+// break the connect-time SSRF hook. The global-fetch route has no undici major
+// covering all three columns except 7 — a bridge that will not last forever.
 //
-// Those rows are also what `dependencies.undici` rests on: the declared range
-// is `^6 || ^7 || ^8` because all nine cells were measured green (full suite
-// plus the four rebinding tests below, re-run under each pairing, 2026-08-02).
-// Widening to a future major means re-running that matrix, not assuming it.
+// The declared range is `^8.12.4` (issue #293). The undici 8 row was measured
+// green across all three Node columns (full suite plus the four rebinding tests
+// below, 2026-08-02). Widening to a future major means re-running that matrix,
+// not assuming it.
 //
 // The regression guard is the "DNS-rebinding guard" block in
 // test/webfetch.test.ts: it wraps `lookupHook` in a `vi.fn()` and asserts

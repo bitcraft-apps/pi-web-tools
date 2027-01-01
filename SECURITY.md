@@ -21,7 +21,7 @@ patched releases like any other release. The worst-case delay between a patched
 release and a pull request is one week.
 
 The runtime dependency surface is one package: `undici`, declared as
-`>=8.12.4`. All other entries in `package.json` are peer
+`^8.12.4`. All other entries in `package.json` are peer
 dependencies or development dependencies.
 
 See [`.github/dependabot.yml`](./.github/dependabot.yml) for the reasoning, and

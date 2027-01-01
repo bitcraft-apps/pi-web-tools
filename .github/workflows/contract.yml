@@ -9,7 +9,7 @@ name: contract
 #   - It installs from three package managers plus a source build. An apt or
 #     PyPI outage must not block a PR that only touches TypeScript.
 #   - It needs `schedule` and `workflow_dispatch`, which ci.yml's jobs must not
-#     get (a 3x3 node/undici matrix on a cron is waste).
+#     get (a node/undici matrix on a cron is waste).
 #
 # PI_CONTRACT_STRICT=1 turns a missing binary into a failure. Without it a
 # broken install step would skip the matching block and report success, which is

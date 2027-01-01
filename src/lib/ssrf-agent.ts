@@ -47,7 +47,7 @@
 // break the connect-time SSRF hook. The global-fetch route has no undici major
 // covering all three columns except 7 — a bridge that will not last forever.
 //
-// The declared range is `>=8.12.4` (issue #293). The undici 8 row was measured
+// The declared range is `^8.12.4` (issue #293). The undici 8 row was measured
 // green across all three Node columns (full suite plus the four rebinding tests
 // below, 2026-08-02). Widening to a future major means re-running that matrix,
 // not assuming it.

@@ -42,10 +42,10 @@ always come from one copy. `src/lib/http.ts` resolves it through a module-level
 `dispatcher: getSsrfAgent()` to it.
 
 - **The matrix is the justification, not a preference.** The bottom three rows
-  are green in all nine cells: every installed major works on every supported
-  Node, so no version pairing can break the connect-time hook.
+  are green in all nine cells: every measured undici major works on every
+  supported Node, so no version pairing can break the connect-time hook.
 - **The declared range rests on those cells.** `dependencies.undici` is
-  `>=8.12.4` (issue #293). The undici 8 row was measured green on all three
+  `^8.12.4` (issue #293). The undici 8 row was measured green on all three
   supported Node majors (full suite plus the rebinding tests, re-run under each
   pairing, 2026-08-02). Widening to a future major means re-running the
   matrix, not assuming it.

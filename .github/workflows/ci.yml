@@ -74,9 +74,9 @@ jobs:
   # this package *claims* to support has to be exercised. See #166.
   #
   # Both dimensions come from a declared support surface, so both are tested:
-  # `node` mirrors `engines.node`, `undici` mirrors the `dependencies.undici`
-  # range. Consumers pick their own point in that grid — the lockfile pins one
-  # cell and proves nothing about the others.
+  # `node` mirrors `engines.node`, and `undici` pins the `dependencies.undici`
+  # floor. The `checks` job covers the lockfile version; this matrix covers the
+  # minimum version consumers can resolve.
   node-matrix:
     name: node ${{ matrix.node }} / undici ${{ matrix.undici }}
     runs-on: ubuntu-latest
@@ -89,11 +89,12 @@ jobs:
         # Mirrors engines.node (>=22): the majors in support as of 2026-08.
         # Add the next major when it ships; drop one when it goes EOL.
         node: ["22", "24", "26"]
-        # Mirrors the major boundaries of `dependencies.undici` (>=8.12.4).
-        # Keep these two in sync: widening the range without adding its major
-        # here leaves the new major untested, which is how the pre-#166 gap
-        # opened.
-        undici: ["8"]
+        # Pins the floor of `dependencies.undici` (^8.12.4). The `checks` job
+        # already covers the lockfile version. Keep this in sync with the
+        # declared range: widening to a new major or raising the floor without
+        # updating this cell leaves the minimum untested, which is how the
+        # pre-#166 gap opened.
+        undici: ["8.12.4"]
     steps:
       # SHA-pinned to match the `checks` job above.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -112,23 +113,24 @@ jobs:
 
       - run: bun install --frozen-lockfile
 
-      # Override the lockfile's undici with the major under test. Done after
-      # the frozen install so everything *else* stays lockfile-exact and this
-      # is the only variable. `--no-save` keeps package.json/bun.lock clean, so
-      # a stray `git diff` in a later step can't be blamed on this step.
+      # Override the lockfile's undici with the declared floor under test. Done
+      # after the frozen install so everything *else* stays lockfile-exact and
+      # this is the only variable. `--no-save` keeps package.json/bun.lock
+      # clean, so a stray `git diff` in a later step can't be blamed on this
+      # step.
       - run: bun add --no-save undici@${{ matrix.undici }}
 
       # Fail loudly if the override didn't take: a silently-unchanged undici
-      # would test the lockfile version instead of the declared major and
+      # would test the lockfile version instead of the declared floor and
       # report a green matrix that tested nothing.
-      - name: Verify undici major under test
+      - name: Verify undici version under test
         run: |
           actual="$(node -p "require('undici/package.json').version")"
-          echo "undici=$actual (want major ${{ matrix.undici }})"
-          case "$actual" in
-            ${{ matrix.undici }}.*) ;;
-            *) echo "::error::expected undici ${{ matrix.undici }}.x, got $actual"; exit 1 ;;
-          esac
+          echo "undici=$actual (want ${{ matrix.undici }})"
+          if [ "$actual" != "${{ matrix.undici }}" ]; then
+            echo "::error::expected undici ${{ matrix.undici }}, got $actual"
+            exit 1
+          fi
 
       # Whole suite rather than a `-t` filter on the guard's describe block:
       # a filter that stops matching after a rename would skip silently and
@@ -137,12 +139,12 @@ jobs:
 
   # The one required status check for this workflow. Branch protection binds to
   # check-run names, and node-matrix's names are derived from its matrix values
-  # (`node 24 / undici 8`) — values the comments above tell maintainers to change
-  # whenever a major enters or leaves support. Requiring those nine names
-  # directly means adding a major mints an unrequired check (the gap this job
-  # exists to close, reopened silently), and dropping one leaves a required check
-  # that never reports (PRs hang pending). This job's name never changes, so an
-  # axis edit needs no settings change. See .github/branch-protection.md and #215.
+  # (`node 24 / undici 8.12.4`) — values the comments above tell maintainers to
+  # change whenever support changes. Requiring those names directly means
+  # changing a matrix value mints an unrequired check (the gap this job exists
+  # to close, reopened silently), and dropping one leaves a required check that
+  # never reports (PRs hang pending). This job's name never changes, so an axis
+  # edit needs no settings change. See .github/branch-protection.md and #215.
   ci-gate:
     needs: [checks, node-matrix]
     runs-on: ubuntu-latest
